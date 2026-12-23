@@ -1,7 +1,7 @@
 /**
  * Controle de acesso e ligação entre Time e Jogador do Diário Esportivo.
- * Cole este código em Extensões > Apps Script de uma planilha nova, só sua.
- * 1. Preencha CLIENT_ID. 2. Execute configurar(). 3. Implante como App da Web.
+ * Cole este código em um projeto novo do script.google.com.
+ * 1. Preencha CLIENT_ID. 2. Execute configurar(): ela cria a planilha. 3. Implante como App da Web.
  */
 const CLIENT_ID = '';           // o mesmo Client ID usado no app
 const ABA = 'Acessos';
@@ -13,7 +13,11 @@ const COL_RESP = ['Técnico', 'ID do jogo', 'ID do atleta', 'Resposta', 'E-mail'
 const PEDACO = 45000;            // limite de texto por célula
 
 function configurar() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  // Funciona dentro de uma planilha ou em um projeto avulso do script.google.com.
+  const props = PropertiesService.getScriptProperties();
+  const salva = props.getProperty('PLANILHA');
+  const ss = SpreadsheetApp.getActiveSpreadsheet() || (salva ? SpreadsheetApp.openById(salva) : SpreadsheetApp.create('Diário Esportivo - Acessos'));
+  props.setProperty('PLANILHA', ss.getId());
   const aba = ss.getSheetByName(ABA) || ss.insertSheet(ABA);
   if (aba.getLastRow() === 0) aba.appendRow(COLUNAS);
   aba.setFrozenRows(1);
@@ -24,7 +28,7 @@ function configurar() {
     if (outra.getLastRow() === 0) outra.appendRow(x[1]);
     outra.setFrozenRows(1);
   });
-  PropertiesService.getScriptProperties().setProperty('PLANILHA', ss.getId());
+  console.log('Planilha de acessos: ' + ss.getUrl());
 }
 
 function doPost(e) {
